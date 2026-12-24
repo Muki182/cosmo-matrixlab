@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MatrixLab</title>
+<style>body{font-family:system-ui;margin:0;background:#0f172a;color:#e2e8f0}main{max-width:900px;margin:auto;padding:24px}h1{color:#38bdf8}.grid{display:grid;grid-template-columns:repeat(3,70px);gap:6px}input{width:70px;height:50px;font-size:20px;text-align:center;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff}button{background:#0284c7;color:#fff;border:0;padding:10px 18px;border-radius:8px;margin:6px;cursor:pointer;font-size:16px}.out{font-size:22px;margin-top:16px;line-height:1.8}canvas{background:#1e293b;border-radius:12px;margin-top:16px}</style></head>
+<body><main><h1>MatrixLab 矩阵实验室</h1><p>改数字，点运算，看结果和变换图。Cosmo Hacks 2026 · Middle/High School</p>
+<div class="grid" id="g"></div>
+<button onclick="calc('det')">行列式</button><button onclick="calc('inv')">逆矩阵</button><button onclick="calc('tr')">转置</button><button onclick="calc('eig')">特征值提示</button>
+<div class="out" id="out"></div><canvas id="c" width="420" height="420"></canvas></main>
+<script>
+let g=document.getElementById('g'),vals=[1,0,0,0,1,0,0,0,1];
+vals.forEach((v,i)=>{let e=document.createElement('input');e.value=v;e.id='m'+i;g.appendChild(e)});
+function M(){return[0,1,2].map(r=>[0,1,2].map(c=>parseFloat(document.getElementById('m'+(r*3+c)).value)||0))}
+function det(m){return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])}
+function fmt(m){return m.map(r=>r.map(x=>x.toFixed(2)).join('  ')).join('<br>')}
+function draw(m){let x=document.getElementById('c').getContext('2d');x.clearRect(0,0,420,420);x.strokeStyle='#475569';x.beginPath();x.moveTo(210,0);x.lineTo(210,420);x.moveTo(0,210);x.lineTo(420,210);x.stroke();
+let pts=[[0,0],[1,0],[1,1],[0,1]];x.strokeStyle='#38bdf8';x.lineWidth=3;x.beginPath();
+pts.forEach((p,i)=>{let X=210+(m[0][0]*p[0]+m[0][1]*p[1])*80,Y=210-(m[1][0]*p[0]+m[1][1]*p[1])*80;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.stroke()}
+function calc(t){let m=M(),d=det(m),o=document.getElementById('out');
+if(t=='det')o.innerHTML='行列式 = <b>'+d.toFixed(3)+'</b>'+(Math.abs(d)<1e-9?'（奇异，不可逆）':'（可逆）');
+if(t=='tr')o.innerHTML='转置：<br>'+fmt(m[0].map((_,i)=>m.map(r=>r[i])));
+if(t=='inv'){if(Math.abs(d)<1e-9)o.textContent='不可逆';else{let a=m,adj=[[a[1][1]*a[2][2]-a[1][2]*a[2][1],a[0][2]*a[2][1]-a[0][1]*a[2][2],a[0][1]*a[1][2]-a[0][2]*a[1][1]],[a[1][2]*a[2][0]-a[1][0]*a[2][2],a[0][0]*a[2][2]-a[0][2]*a[2][0],a[0][2]*a[1][0]-a[0][0]*a[1][2]],[a[1][0]*a[2][1]-a[1][1]*a[2][0],a[0][1]*a[2][0]-a[0][0]*a[2][1],a[0][0]*a[1][1]-a[0][1]*a[1][0]]];o.innerHTML='逆矩阵：<br>'+fmt(adj.map(r=>r.map(x=>x/d)))}}
+if(t=='eig')o.innerHTML='迹 = '+(m[0][0]+m[1][1]+m[2][2]).toFixed(3)+'，行列式 = '+d.toFixed(3)+'<br>特征值之和=迹，之积=行列式';
+draw(m)}calc('det');
+</script></body></html>
